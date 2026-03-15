@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SO₂ Cave">
+<meta name="theme-color" content="#110808">
+<title>SO₂ Cave</title>
+
+<!-- PWA manifest inline -->
+<script>
+const manifestData = {
+  name: "SO₂ Cave",
+  short_name: "SO₂ Cave",
+  description: "Calcul de sulfitage — abaques de cave",
+  start_url: "/",
+  display: "standalone",
+  background_color: "#110808",
+  theme_color: "#110808",
+  orientation: "portrait",
+  icons: [
+    { src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any maskable" },
+    { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any maskable" }
+  ]
+};
+const blob = new Blob([JSON.stringify(manifestData)], {type:'application/json'});
+const manifestURL = URL.createObjectURL(blob);
+const link = document.createElement('link');
+link.rel = 'manifest'; link.href = manifestURL;
+document.head.appendChild(link);
+</script>
+
+<!-- Apple touch icon générée via canvas -->
+<script>
+window.addEventListener('DOMContentLoaded', () => {
+  const c = document.createElement('canvas');
+  c.width = c.height = 512;
+  drawIcon(c);
+  const url = c.toDataURL('image/png');
+  const l = document.createElement('link');
+  l.rel = 'apple-touch-icon'; l.href = url;
+  document.head.appendChild(l);
+});
+</script>
+
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#110808;--surface:#1c0f0f;--card:#221313;--border:#3a1f1f;--accent:#c8882a;--gold:#e8c46a;--green:#6ab88a;--red:#c84040;--text:#f0e8dc;--muted:#7a5c4a;--serif:'Fraunces',Georgia,serif;--mono:'DM Mono',monospace;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:var(--mono);position:fixed;width:100%}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:999;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");background-size:200px;opacity:.7}
+.app{display:flex;flex-direction:column;height:100%;padding-top:var(--st)}
+.app-header{flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:.9rem 1.2rem .6rem;border-bottom:1px solid var(--border);background:linear-gradient(180deg,#1c0d0d 0%,var(--bg) 100%)}
+.app-title{font-family:var(--serif);font-size:1.45rem;font-weight:700;color:var(--gold);line-height:1}
+.app-title sup{font-size:.65em;vertical-align:super;color:var(--accent)}
+.app-sub{font-size:.58rem;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin-top:.15rem}
+.screen{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:1rem 1rem .5rem;display:none}
+.screen.active{display:block}
+.bottom-nav{flex-shrink:0;display:flex;background:var(--surface);border-top:1px solid var(--border);padding-bottom:calc(.4rem + var(--sb))}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:.2rem;padding:.65rem .3rem .4rem;background:none;border:none;cursor:pointer;color:var(--muted);font-family:var(--mono);font-size:.57rem;letter-spacing:.06em;text-transform:uppercase;-webkit-tap-highlight-color:transparent;transition:color .15s}
+.nav-btn svg{width:22px;height:22px;stroke-width:1.4;transition:stroke .15s}
+.nav-btn:not(.active) svg{stroke:var(--muted)}
+.nav-btn.active{color:var(--gold)}
+.nav-btn.active svg{stroke:var(--gold)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:.9rem 1rem;margin-bottom:.7rem}
+.card-label{font-size:.58rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:.45rem}
+.card-label .u{color:var(--accent);font-weight:400}
+input[type="number"],select{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--mono);font-size:1.35rem;font-weight:500;padding:.5rem .75rem;outline:none;-webkit-appearance:none;appearance:none;transition:border-color .15s}
+input[type="number"]:focus,select:focus{border-color:var(--accent)}
+select{font-size:.8rem;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%237a5c4a' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .8rem center;padding-right:2rem;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.55rem}
+.chip{background:var(--bg);border:1px solid var(--border);border-radius:20px;color:var(--muted);font-family:var(--mono);font-size:.67rem;font-weight:500;padding:.28rem .7rem;cursor:pointer;transition:all .12s;-webkit-tap-highlight-color:transparent;user-select:none}
+.chip.active{border-color:var(--accent);color:var(--accent);background:rgba(200,136,42,.1)}
+.result-card{background:linear-gradient(135deg,#2c1408 0%,#1a0e08 100%);border:1.5px solid var(--accent);border-radius:16px;padding:1.2rem;margin-bottom:.7rem;position:relative;overflow:hidden}
+.result-card::before{content:'';position:absolute;top:-40px;right:-40px;width:140px;height:140px;background:radial-gradient(circle,rgba(200,136,42,.1) 0%,transparent 70%);pointer-events:none}
+.rlabel{font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:.25rem}
+.rvalue{font-family:var(--serif);font-size:3.4rem;font-weight:700;color:var(--gold);line-height:1;margin-bottom:.15rem}
+.runit{font-family:var(--mono);font-size:.95rem;font-weight:400;color:var(--accent);margin-left:.25rem}
+.rsecond{font-size:.7rem;color:var(--muted);min-height:.9rem}
+.rgrid{display:grid;grid-template-columns:1fr 1fr;gap:.45rem;margin-top:.8rem;padding-top:.8rem;border-top:1px solid var(--border)}
+.rg-label{font-size:.57rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.rg-val{font-size:.88rem;font-weight:500;color:var(--text);margin-top:.08rem}
+.info-strip{border-left:2px solid var(--green);border-radius:0 8px 8px 0;background:rgba(106,184,138,.06);padding:.65rem .9rem;font-size:.73rem;color:var(--muted);line-height:1.55;margin-bottom:.7rem}
+.info-strip strong{color:var(--text)}
+.warn-strip{border-left:2px solid var(--red);background:rgba(200,64,64,.06);border-radius:0 8px 8px 0;padding:.65rem .9rem;font-size:.73rem;color:var(--muted);line-height:1.55;margin-bottom:.7rem}
+.warn-strip strong{color:var(--red)}
+.stitle{font-size:.58rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:1rem 0 .45rem;padding-bottom:.3rem;border-bottom:1px solid var(--border)}
+.ab-controls{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-bottom:.7rem}
+.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:10px;border:1px solid var(--border);margin-bottom:.7rem}
+table{border-collapse:collapse;font-family:var(--mono);font-size:.7rem;min-width:100%;white-space:nowrap}
+thead tr{background:var(--surface);border-bottom:1px solid var(--border)}
+th{padding:.5rem .65rem;text-align:right;font-size:.58rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+th:first-child{text-align:left;color:var(--accent)}
+th.dc{color:var(--gold)}
+tbody tr{border-bottom:1px solid rgba(58,31,31,.45)}
+tbody tr.hl{background:rgba(106,184,138,.07)}
+td{padding:.48rem .65rem;text-align:right;color:var(--text)}
+td:first-child{text-align:left;font-weight:500;color:var(--accent)}
+td.hl-c{color:var(--green);font-weight:500}
+.formula{background:rgba(232,196,106,.05);border:1px solid rgba(232,196,106,.15);border-radius:10px;padding:.75rem .95rem;font-size:.76rem;color:var(--gold);line-height:1.7;margin-bottom:.7rem}
+.formula .sub{font-size:.66rem;color:var(--muted)}
+.ios-hint{display:none;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:.75rem .95rem;font-size:.71rem;color:var(--muted);line-height:1.6;margin-bottom:.7rem;text-align:center}
+.ios-hint.show{display:block}
+.ios-hint strong{color:var(--text)}
+@keyframes pop{from{transform:scale(.94);opacity:0}to{transform:scale(1);opacity:1}}
+.pop{animation:pop .18s ease-out}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="app-header">
+    <div>
+      <div class="app-title">SO<sup>₂</sup> Cave</div>
+      <div class="app-sub">Sulfitage — Abaques</div>
+    </div>
+    <svg width="30" height="30" viewBox="0 0 30 30" fill="none">
+      <path d="M11 4v9L5 22a2 2 0 001.8 2.8H23.2A2 2 0 0025 22L19 13V4" stroke="#c8882a" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+      <line x1="10.5" y1="4" x2="19.5" y2="4" stroke="#c8882a" stroke-width="1.3" stroke-linecap="round"/>
+      <circle cx="10.5" cy="20" r="1.1" fill="#6ab88a"/>
+      <circle cx="15" cy="22.5" r=".85" fill="#6ab88a"/>
+      <circle cx="19" cy="19.5" r="1.3" fill="#6ab88a"/>
+    </svg>
+  </div>
+
+  <!-- CALCUL -->
+  <div id="screen-calc" class="screen active">
+    <div class="ios-hint" id="ios-hint">
+      <strong>📲 Installer sur iPhone</strong><br>
+      Appuyez sur <strong>⬆ Partager</strong> puis <strong>« Sur l'écran d'accueil »</strong>
+    </div>
+    <div class="card">
+      <div class="card-label">Produit du marché</div>
+      <select id="product" onchange="selectProduct()">
+        <option value="">— Choisir un produit —</option>
+        <optgroup label="Solutions liquides SO₂">
+          <option value="liquide|5">SO₂ liq. 5 % — Laffort Sulfosol 5</option>
+          <option value="liquide|6">SO₂ liq. 6 % — générique / AEB Sulfidus 6</option>
+          <option value="liquide|8">SO₂ liq. 8 % — Erbslöh 8 %</option>
+          <option value="liquide|10">SO₂ liq. 10 % — Proenol SO2-10</option>
+          <option value="liquide|15">SO₂ liq. 15 % — concentrée 15 %</option>
+          <option value="liquide|18">SO₂ liq. 18 % — Laffort Sulfosol 18</option>
+          <option value="liquide|20">SO₂ liq. 20 % — concentrée 20 %</option>
+        </optgroup>
+        <optgroup label="Métabisulfite (poudre / granulés)">
+          <option value="metabisulfite|57.6">K₂S₂O₅ poudre — Laffort (57,6 % SO₂)</option>
+          <option value="metabisulfite|57.6">K₂S₂O₅ — AEB Bisolfito K</option>
+        </optgroup>
+        <optgroup label="SO₂ gaz liquéfié">
+          <option value="pur|100">SO₂ gaz pur 100 %</option>
+        </optgroup>
+      </select>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-bottom:.7rem">
+      <div class="card">
+        <div class="card-label">Volume cuve <span class="u">hL</span></div>
+        <input type="number" id="volume" value="120" min="1" max="10000" step="1" inputmode="decimal" oninput="calculate()">
+      </div>
+      <div class="card">
+        <div class="card-label">Dose <span class="u">g/hL</span></div>
+        <input type="number" id="dose" value="4" min="0.1" max="50" step="0.5" inputmode="decimal" oninput="calculate()">
+        <div class="chips">
+          <span class="chip" onclick="setDose(2)">2</span>
+          <span class="chip active" onclick="setDose(4)">4</span>
+          <span class="chip" onclick="setDose(5)">5</span>
+          <span class="chip" onclick="setDose(6)">6</span>
+          <span class="chip" onclick="setDose(8)">8</span>
+        </div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-bottom:.7rem">
+      <div class="card">
+        <div class="card-label">Forme</div>
+        <select id="form" onchange="calculate()">
+          <option value="liquide">Solution liq.</option>
+          <option value="metabisulfite">Métabisulfite</option>
+          <option value="pur">SO₂ pur</option>
+        </select>
+      </div>
+      <div class="card">
+        <div class="card-label">Concentration <span class="u">%</span></div>
+        <input type="number" id="conc" value="6" min="0.1" max="100" step="0.5" inputmode="decimal" oninput="calculate()">
+      </div>
+    </div>
+    <div class="result-card">
+      <div class="rlabel">Volume à ajouter</div>
+      <div class="rvalue" id="result-display">—</div>
+      <div class="rsecond" id="result-secondary"></div>
+      <div class="rgrid" id="result-grid"></div>
+    </div>
+    <div class="info-strip" id="form-info"></div>
+  </div>
+
+  <!-- ABAQUE -->
+  <div id="screen-abaque" class="screen">
+    <div class="ab-controls">
+      <div class="card">
+        <div class="card-label">Volume <span class="u">hL</span></div>
+        <input type="number" id="ab-volume" value="120" min="1" max="10000" step="10" inputmode="decimal" oninput="buildAbaque()">
+      </div>
+      <div class="card">
+        <div class="card-label">Concentration <span class="u">%</span></div>
+        <input type="number" id="ab-conc" value="6" min="0.1" max="100" step="0.5" inputmode="decimal" oninput="buildAbaque()">
+        <div class="chips">
+          <span class="chip" onclick="setAbConc(5)">5%</span>
+          <span class="chip active" onclick="setAbConc(6)">6%</span>
+          <span class="chip" onclick="setAbConc(8)">8%</span>
+          <span class="chip" onclick="setAbConc(10)">10%</span>
+          <span class="chip" onclick="setAbConc(18)">18%</span>
+        </div>
+      </div>
+    </div>
+    <div class="table-scroll"><table id="abaque-table"></table></div>
+    <div class="info-strip">Ligne <strong style="color:var(--green)">verte</strong> = votre volume. Unité auto (mL / cL / L).</div>
+  </div>
+
+  <!-- RÉFÉRENCE -->
+  <div id="screen-ref" class="screen">
+    <div class="stitle">Formule — solution liquide</div>
+    <div class="formula">V (mL) = V_cuve (hL) × Dose (g/hL) × 100 ÷ Conc (%)<br><span class="sub">— concentration = g SO₂ pour 100 mL de solution</span></div>
+    <div class="stitle">Métabisulfite de potassium</div>
+    <div class="formula">Masse (g) = V_cuve (hL) × Dose (g/hL) ÷ 0,576<br><span class="sub">— 1 g de K₂S₂O₅ libère ~0,576 g de SO₂ actif</span></div>
+    <div class="stitle">Réglementation UE — vins tranquilles</div>
+    <div class="info-strip"><strong>Blancs / rosés secs</strong> — max 200 mg/L SO₂ total<br><strong>Rouges secs</strong> — max 150 mg/L<br><strong>Liquoreux</strong> — jusqu'à 400 mg/L<br>Mention « contient des sulfites » obligatoire &gt; 10 mg/L</div>
+    <div class="stitle">Dosages courants</div>
+    <div class="info-strip"><strong>Vendanges / réception</strong> — 3–8 g/hL<br><strong>Débourbage</strong> — 2–5 g/hL<br><strong>Soutirage / protection</strong> — 1–3 g/hL<br><strong>Mise en bouteille</strong> — selon SO₂ libre résiduel</div>
+    <div class="warn-strip"><strong>Sécurité</strong> — SO₂ gaz toxique (VME = 1 ppm). Espace ventilé, masque P3 en cave fermée.</div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-calc" onclick="switchScreen('calc')">
+      <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg>
+      Calcul
+    </button>
+    <button class="nav-btn" id="nav-abaque" onclick="switchScreen('abaque')">
+      <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+      Abaque
+    </button>
+    <button class="nav-btn" id="nav-ref" onclick="switchScreen('ref')">
+      <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="17"/><circle cx="12" cy="8" r=".6" fill="currentColor"/></svg>
+      Référence
+    </button>
+  </nav>
+</div>
+
+<script>
+// ── iOS hint ──
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+const isStandalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+if(isIOS&&!isStandalone)document.getElementById('ios-hint').classList.add('show');
+
+// ── Icon canvas ──
+function drawIcon(canvas){
+  const s=canvas.width,r=s/512,ctx=canvas.getContext('2d');
+  ctx.fillStyle='#110808';
+  roundRect(ctx,0,0,s,s,112*r);ctx.fill();
+  const g=ctx.createRadialGradient(s*.5,s*.44,0,s*.5,s*.44,s*.5);
+  g.addColorStop(0,'rgba(200,136,42,0.18)');g.addColorStop(1,'rgba(17,8,8,0)');
+  ctx.fillStyle=g;ctx.fillRect(0,0,s,s);
+  ctx.save();ctx.beginPath();flaskPath(ctx,r);ctx.clip();
+  ctx.fillStyle='#1c0808';ctx.fillRect(90*r,310*r,332*r,110*r);
+  ctx.fillStyle='#2a1008';ctx.beginPath();ctx.ellipse(256*r,310*r,132*r,14*r,0,0,Math.PI*2);ctx.fill();
+  [[190,355,11,.9],[256,375,8.5,.75],[318,350,13,.85],[225,388,6,.6]].forEach(([x,y,rad,op])=>{
+    ctx.globalAlpha=op;ctx.fillStyle='#6ab88a';ctx.beginPath();ctx.arc(x*r,y*r,rad*r,0,Math.PI*2);ctx.fill();
+  });
+  ctx.globalAlpha=1;ctx.restore();
+  ctx.strokeStyle='#c8882a';ctx.lineWidth=16*r;ctx.lineJoin='round';ctx.lineCap='round';
+  ctx.beginPath();flaskPath(ctx,r);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(178*r,120*r);ctx.lineTo(334*r,120*r);ctx.stroke();
+  ctx.fillStyle='#e8c46a';ctx.font=`700 ${72*r}px Georgia,serif`;ctx.textAlign='center';ctx.textBaseline='alphabetic';
+  ctx.fillText('SO',240*r,295*r);ctx.font=`700 ${48*r}px Georgia,serif`;ctx.fillText('₂',350*r,310*r);
+}
+function flaskPath(ctx,r){
+  ctx.beginPath();ctx.moveTo(196*r,120*r);ctx.lineTo(196*r,248*r);
+  ctx.lineTo(108*r,370*r);ctx.quadraticCurveTo(96*r,392*r,116*r,404*r);
+  ctx.quadraticCurveTo(126*r,410*r,140*r,410*r);ctx.lineTo(372*r,410*r);
+  ctx.quadraticCurveTo(386*r,410*r,396*r,404*r);ctx.quadraticCurveTo(416*r,392*r,404*r,370*r);
+  ctx.lineTo(316*r,248*r);ctx.lineTo(316*r,120*r);ctx.closePath();
+}
+function roundRect(ctx,x,y,w,h,rad){
+  ctx.beginPath();ctx.moveTo(x+rad,y);ctx.lineTo(x+w-rad,y);ctx.quadraticCurveTo(x+w,y,x+w,y+rad);
+  ctx.lineTo(x+w,y+h-rad);ctx.quadraticCurveTo(x+w,y+h,x+w-rad,y+h);
+  ctx.lineTo(x+rad,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-rad);
+  ctx.lineTo(x,y+rad);ctx.quadraticCurveTo(x,y,x+rad,y);ctx.closePath();
+}
+
+// ── Service Worker inline ──
+if('serviceWorker' in navigator){
+  const swCode=`
+const CACHE='so2cave-v1';
+const ASSETS=['/'];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)));self.skipWaiting();});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim();});
+self.addEventListener('fetch',e=>{e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)));});
+  `;
+  const swBlob=new Blob([swCode],{type:'application/javascript'});
+  const swURL=URL.createObjectURL(swBlob);
+  navigator.serviceWorker.register(swURL).catch(()=>{});
+}
+
+// ── Nav ──
+function switchScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+  document.getElementById('nav-'+id).classList.add('active');
+  if(id==='abaque')buildAbaque();
+}
+
+// ── Product ──
+function selectProduct(){
+  const v=document.getElementById('product').value;
+  if(!v)return;
+  const[form,conc]=v.split('|');
+  document.getElementById('form').value=form;
+  document.getElementById('conc').value=conc;
+  calculate();
+}
+
+// ── Chips ──
+function setDose(v){
+  document.getElementById('dose').value=v;
+  document.querySelectorAll('#screen-calc .chips .chip').forEach(c=>c.classList.toggle('active',parseFloat(c.textContent)===v));
+  calculate();
+}
+function setAbConc(v){
+  document.getElementById('ab-conc').value=v;
+  document.querySelectorAll('#screen-abaque .chip').forEach(c=>c.classList.toggle('active',c.textContent===v+'%'));
+  buildAbaque();
+}
+
+// ── Units ──
+function smartVol(ml){
+  if(ml>=1000)return{v:ml/1000,u:'L',d:2};
+  if(ml>=100) return{v:ml/10, u:'cL',d:1};
+  return             {v:ml,   u:'mL',d:1};
+}
+function fmtVol(ml){const s=smartVol(ml);return`${s.v.toFixed(s.d)} ${s.u}`;}
+
+// ── Calculate ──
+function calculate(){
+  const V=parseFloat(document.getElementById('volume').value)||0;
+  const dose=parseFloat(document.getElementById('dose').value)||0;
+  const conc=parseFloat(document.getElementById('conc').value)||0;
+  const form=document.getElementById('form').value;
+  let mainHtml='—',secondary='',infoHtml='';
+  if(form==='liquide'&&conc>0){
+    const rawMl=(V*dose*100)/conc;
+    const sv=smartVol(rawMl);
+    mainHtml=`${sv.v.toFixed(sv.d)}<span class="runit">${sv.u}</span>`;
+    if(sv.u!=='mL')secondary=`soit ${rawMl.toFixed(0)} mL`;
+    infoHtml=`<strong>Solution à ${conc} %</strong> — ${conc} g SO₂ / 100 mL.`;
+  }else if(form==='metabisulfite'){
+    const g=(V*dose)/0.576;
+    if(g>=1000){mainHtml=`${(g/1000).toFixed(3)}<span class="runit">kg</span>`;secondary=`soit ${g.toFixed(0)} g`;}
+    else{mainHtml=`${g.toFixed(1)}<span class="runit">g</span>`;}
+    infoHtml=`<strong>K₂S₂O₅</strong> — 1 g libère ~0,576 g SO₂ actif.`;
+  }else if(form==='pur'){
+    const g=V*dose;
+    mainHtml=g>=1000?`${(g/1000).toFixed(3)}<span class="runit">kg</span>`:`${g.toFixed(1)}<span class="runit">g</span>`;
+    infoHtml=`<strong>SO₂ gaz pur</strong> — résultat en grammes de SO₂ pur.`;
+  }
+  const tot=V*dose;
+  const el=document.getElementById('result-display');
+  el.innerHTML=mainHtml;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');
+  document.getElementById('result-secondary').textContent=secondary;
+  document.getElementById('result-grid').innerHTML=`
+    <div><div class="rg-label">Volume cuve</div><div class="rg-val">${V} hL</div></div>
+    <div><div class="rg-label">Dose</div><div class="rg-val">${dose} g/hL</div></div>
+    <div><div class="rg-label">SO₂ total</div><div class="rg-val">${tot.toFixed(1)} g</div></div>
+    <div><div class="rg-label">Concentration</div><div class="rg-val">${form==='liquide'?conc+' %':'—'}</div></div>`;
+  document.getElementById('form-info').innerHTML=infoHtml;
+}
+
+// ── Abaque ──
+function buildAbaque(){
+  const V0=parseFloat(document.getElementById('ab-volume').value)||120;
+  const conc=parseFloat(document.getElementById('ab-conc').value)||6;
+  const doses=[1,2,3,4,5,6,8,10];
+  const vols=genVols(V0);
+  let html='<thead><tr><th>Volume</th>';
+  doses.forEach(d=>html+=`<th class="dc">${d} g/hL</th>`);
+  html+='</tr></thead><tbody>';
+  vols.forEach(v=>{
+    const hl=Math.abs(v-V0)<.001;
+    html+=`<tr${hl?' class="hl"':''}><td>${v} hL</td>`;
+    doses.forEach(d=>{const ml=(v*d*100)/conc;html+=`<td${hl?' class="hl-c"':''}>${fmtVol(ml)}</td>`;});
+    html+='</tr>';
+  });
+  html+='</tbody>';
+  document.getElementById('abaque-table').innerHTML=html;
+}
+function genVols(V){
+  const step=V<50?5:V<200?10:V<500?25:50;
+  const center=Math.round(V/step)*step;
+  const rows=[];
+  for(let i=-5;i<=5;i++){const val=center+i*step;if(val>0)rows.push(val);}
+  if(!rows.some(r=>Math.abs(r-V)<.001)&&V>0){rows.push(V);rows.sort((a,b)=>a-b);}
+  return rows;
+}
+
+calculate();
+buildAbaque();
+</script>
+</body>
+</html>
